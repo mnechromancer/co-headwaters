@@ -1,4 +1,4 @@
-// Runtime checks for the watcher's data files, mirroring schema/*.schema.json
+// Runtime checks for the data files, mirroring schema/*.schema.json
 // (the site has no dependencies, so no JSON Schema library at runtime).
 // scripts/check-data.mjs checks that these agree with the schemas on every
 // fixture in tests/fixtures. A file that fails is shown as invalid and none
@@ -38,9 +38,9 @@ function isHttpsUrl(s) {
   }
 }
 
-function exactKeys(obj, keys, where, errors) {
+function exactKeys(obj, keys, where, errors, optional = []) {
   for (const k of keys) if (!(k in obj)) errors.push(`${where}: missing ${k}`);
-  for (const k of Object.keys(obj)) if (!keys.includes(k)) errors.push(`${where}: unexpected ${k}`);
+  for (const k of Object.keys(obj)) if (!keys.includes(k) && !optional.includes(k)) errors.push(`${where}: unexpected ${k}`);
 }
 
 const nonEmpty = (v) => typeof v === 'string' && v.length > 0;
@@ -79,7 +79,7 @@ export function validateEvents(doc) {
   doc.events.forEach((e, i) => {
     const where = `events[${i}]`;
     if (!isObject(e)) return errors.push(`${where}: not an object`);
-    exactKeys(e, ['id', 'date', 'axis', 'title', 'source_url', 'archive_url', 'comment_deadline'], where, errors);
+    exactKeys(e, ['id', 'date', 'axis', 'title', 'source_url', 'archive_url', 'comment_deadline'], where, errors, ['deadline_label']);
     if ('id' in e) {
       if (!nonEmpty(e.id)) errors.push(`${where}.id: empty or not a string`);
       else if (ids.has(e.id)) errors.push(`${where}.id: duplicate "${e.id}"`);
@@ -91,6 +91,35 @@ export function validateEvents(doc) {
     if ('source_url' in e && !isHttpsUrl(e.source_url)) errors.push(`${where}.source_url: not an https URL`);
     if ('archive_url' in e && e.archive_url !== null && !isHttpsUrl(e.archive_url)) errors.push(`${where}.archive_url: not an https URL or null`);
     if ('comment_deadline' in e && e.comment_deadline !== null && !isDate(e.comment_deadline)) errors.push(`${where}.comment_deadline: not YYYY-MM-DD or null`);
+    if ('deadline_label' in e && !nonEmpty(e.deadline_label)) errors.push(`${where}.deadline_label: empty or not a string`);
+  });
+  return errors;
+}
+
+export function validateSnapshot(doc) {
+  const errors = [];
+  if (!isObject(doc)) return ['snapshot: not an object'];
+  exactKeys(doc, ['figures'], 'snapshot', errors);
+  if (!Array.isArray(doc.figures)) {
+    if ('figures' in doc) errors.push('snapshot.figures: not an array');
+    return errors;
+  }
+  const ids = new Set();
+  doc.figures.forEach((f, i) => {
+    const where = `figures[${i}]`;
+    if (!isObject(f)) return errors.push(`${where}: not an object`);
+    exactKeys(f, ['id', 'axis', 'label', 'value', 'note', 'as_of', 'source_url'], where, errors);
+    if ('id' in f) {
+      if (!nonEmpty(f.id)) errors.push(`${where}.id: empty or not a string`);
+      else if (ids.has(f.id)) errors.push(`${where}.id: duplicate "${f.id}"`);
+      ids.add(f.id);
+    }
+    if ('axis' in f && !AXES.includes(f.axis)) errors.push(`${where}.axis: not one of ${AXES.join(', ')}`);
+    if ('label' in f && !nonEmpty(f.label)) errors.push(`${where}.label: empty or not a string`);
+    if ('value' in f && !nonEmpty(f.value)) errors.push(`${where}.value: empty or not a string`);
+    if ('note' in f && f.note !== null && typeof f.note !== 'string') errors.push(`${where}.note: not a string or null`);
+    if ('as_of' in f && !isDate(f.as_of)) errors.push(`${where}.as_of: not YYYY-MM-DD`);
+    if ('source_url' in f && !isHttpsUrl(f.source_url)) errors.push(`${where}.source_url: not an https URL`);
   });
   return errors;
 }

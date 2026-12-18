@@ -16,6 +16,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildSchedule, resolveCue, CUE_EVENTS } from '../assets/captions.js';
+import { shippedFiles } from './site.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const args = new Set(process.argv.slice(2));
@@ -124,17 +125,8 @@ const BANNED = [
   /\bcrypto\w*/i,
 ];
 
-function shippedFiles() {
-  const list = ['index.html'];
-  for (const dir of ['assets', 'data']) {
-    for (const f of readdirSync(join(ROOT, dir))) {
-      if (/\.(html|js|css|json)$/.test(f)) list.push(`${dir}/${f}`);
-    }
-  }
-  return list;
-}
 
-for (const file of shippedFiles()) {
+for (const file of shippedFiles().filter((f) => /\.(html|js|css|json)$/.test(f))) {
   readFileSync(join(ROOT, file), 'utf8').split('\n').forEach((line, i) => {
     for (const re of BANNED) {
       if (re.test(line)) errors.push(`${file}:${i + 1}: banned vocabulary ${re} in: ${line.trim().slice(0, 100)}`);

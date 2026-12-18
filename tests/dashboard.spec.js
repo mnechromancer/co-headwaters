@@ -12,8 +12,8 @@ const NOW = new Date('2026-10-16T12:00:00Z'); // 06:00 in Denver
 test.use({ timezoneId: 'America/Denver' });
 
 // body: fixture file name, or { status, body } for a raw response, or null for 404.
-async function openDashboard(page, { status = null, events = null } = {}) {
-  for (const [file, spec] of [['status', status], ['events', events]]) {
+async function openDashboard(page, { status = null, events = null, snapshot = null } = {}) {
+  for (const [file, spec] of [['status', status], ['events', events], ['snapshot', snapshot]]) {
     await page.route(`**/data/${file}.json`, (route) => {
       if (spec === null) return route.fulfill({ status: 404, body: 'not found' });
       if (typeof spec === 'string') return route.fulfill({ status: 200, contentType: 'application/json', body: fixture(spec) });
@@ -28,6 +28,8 @@ async function openDashboard(page, { status = null, events = null } = {}) {
 
 const openPanel = (page) => page.locator('[data-panel="open"]');
 const timelinePanel = (page) => page.locator('[data-panel="timeline"]');
+const nowPanel = (page) => page.locator('[data-panel="now"]');
+const recordPanel = (page) => page.locator('[data-panel="record"]');
 const sourcesPanel = (page) => page.locator('[data-panel="sources"]');
 const row = (page, id) => page.locator(`.source-row[data-source="${id}"]`);
 
@@ -39,6 +41,8 @@ test.describe('no data files published', () => {
     await expect(timelinePanel(page).locator('.tl-label')).toHaveText(['Compact', 'Utility', 'Local supply']);
     await expect(timelinePanel(page).locator('.tl-empty')).toHaveText(['No records yet', 'No records yet', 'No records yet']);
     await expect(timelinePanel(page).locator('.tl-tick').first()).toBeAttached();
+    await expect(recordPanel(page)).toHaveText('No records yet.');
+    await expect(nowPanel(page)).toHaveText('No current figures have been published.');
     await expect(sourcesPanel(page).locator('.source-row')).toHaveCount(sources.length);
     for (const s of sources) {
       await expect(row(page, s.id)).toContainText(s.label);
@@ -74,10 +78,30 @@ test.describe('events.json', () => {
     expect(lefts[0]).toBeLessThan(lefts[1]);
   });
 
+  test('a labelled deadline is shown as what it is, not as comments closing', async ({ page }) => {
+    await openDashboard(page, { events: 'events-hearing.json' });
+    const items = openPanel(page).locator('li');
+    await expect(items).toHaveCount(1);
+    await expect(items).toContainText('Public comment hearing Oct 20, 2026 (in 4 days) · Utility');
+    await expect(items).not.toContainText('Comments due');
+    await expect(items).not.toContainText('closes');
+  });
+
+  test('the record lists every event as text, newest first, linked to its source', async ({ page }) => {
+    await openDashboard(page, { events: 'events-open.json' });
+    const items = recordPanel(page).locator('li');
+    await expect(items).toHaveCount(4);
+    await expect(items.nth(0)).toContainText('Oct 9, 2026 · Local supply');
+    await expect(items.nth(0).getByRole('link', { name: 'Fixture: supply record, closes today' })).toHaveAttribute('href', 'https://example.org/fixture/supply-1');
+    await expect(items.nth(3)).toContainText('Aug 21, 2026 · Compact');
+    await expect(items.nth(1).getByRole('link', { name: 'archived copy' })).toHaveAttribute('href', 'https://example.org/archive/utility-2');
+  });
+
   test('an empty file shows the empty state', async ({ page }) => {
     await openDashboard(page, { events: 'events-empty.json' });
     await expect(openPanel(page)).toHaveText('No open proceedings are being tracked yet.');
     await expect(timelinePanel(page).locator('.tl-empty')).toHaveCount(3);
+    await expect(recordPanel(page)).toHaveText('No records yet.');
   });
 
   for (const [label, spec] of [
@@ -91,6 +115,8 @@ test.describe('events.json', () => {
       await expect(openPanel(page).locator('li')).toHaveCount(0);
       await expect(timelinePanel(page).locator('.warning')).toContainText('INVALID');
       await expect(timelinePanel(page).locator('.tl-event')).toHaveCount(0);
+      await expect(recordPanel(page).locator('.warning')).toContainText('INVALID');
+      await expect(recordPanel(page).locator('li')).toHaveCount(0);
     });
   }
 
@@ -143,4 +169,34 @@ test.describe('status.json', () => {
 test('every source in data/sources.json gets a row', async ({ page }) => {
   await openDashboard(page, { status: 'status-fresh.json' });
   await expect(sourcesPanel(page).locator('.source-name')).toHaveText(sources.map((s) => s.label));
+});
+
+test.describe('snapshot.json', () => {
+  test('each figure shows its value, the date it describes and its source, grouped by axis', async ({ page }) => {
+    await openDashboard(page, { snapshot: 'snapshot-two.json' });
+    await expect(nowPanel(page).locator('.now-axis h3')).toHaveText(['Compact', 'Local supply']);
+    const card = nowPanel(page).locator('[data-figure="fx-a"]');
+    await expect(card).toContainText('Fixture: reservoirs');
+    await expect(card.locator('.now-value')).toHaveText('65% full');
+    await expect(card).toContainText('Fixture note.');
+    await expect(card).toContainText('As of Oct 14, 2026');
+    await expect(card.getByRole('link')).toHaveAttribute('href', 'https://example.org/fixture/a');
+    await expect(nowPanel(page).locator('[data-figure="fx-b"] .now-note')).toHaveCount(0);
+  });
+
+  test('an invalid file is flagged and no figure from it is shown', async ({ page }) => {
+    await openDashboard(page, { snapshot: 'snapshot-invalid.json' });
+    await expect(nowPanel(page).locator('.warning')).toContainText('INVALID');
+    await expect(nowPanel(page).locator('.now-card')).toHaveCount(0);
+  });
+});
+
+test('the record links to the reading pages, and they exist', async ({ page, request }) => {
+  await openDashboard(page);
+  const hrefs = await page.locator('#panel-more a, .dash-nav a').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
+  expect(hrefs).toHaveLength(8);
+  for (const href of hrefs) {
+    expect(href).not.toMatch(/^https?:/);
+    expect((await request.get(`/${href}`)).status(), href).toBe(200);
+  }
 });

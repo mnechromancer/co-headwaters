@@ -1,0 +1,6 @@
+{
+  "figures": [
+    { "id": "fx-a", "axis": "supply", "label": "Fixture: reservoirs", "value": "65% full", "note": "Fixture note.", "as_of": "2026-10-14", "source_url": "https://example.org/fixture/a" },
+    { "id": "fx-b", "axis": "compact", "label": "Fixture: elevation", "value": "3,541 ft", "note": null, "as_of": "2026-09-30", "source_url": "https://example.org/fixture/b" }
+  ]
+}

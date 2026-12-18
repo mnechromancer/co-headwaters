@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "snapshot.schema.json",
+  "title": "Current figures (data/snapshot.json)",
+  "description": "The latest figure for each thing the record tracks, on the three axes. Every figure carries the date it describes and links to the page it was read from. Figure ids must be unique (checked by the runtime validator and scripts/check-data.mjs).",
+  "type": "object",
+  "required": [
+    "figures"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "axis",
+          "label",
+          "value",
+          "note",
+          "as_of",
+          "source_url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "axis": {
+            "enum": [
+              "compact",
+              "utility",
+              "supply"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,11 +1,11 @@
-// Dashboard shell. Reads data/sources.json, data/status.json and
-// data/events.json and renders each panel from what those files actually
+// Dashboard shell. Reads data/sources.json, data/status.json,
+// data/events.json and data/snapshot.json and renders each panel from what those files actually
 // contain. Nothing here invents a value: a missing file, a file that fails
 // validation, or a stale poll each get an explicit state (plan 0.4, 7).
 //
 // The basin map panel is filled by intro.js (the intro map moves into it).
 
-import { AXES, freshness, validateEvents, validateSources, validateStatus } from './contracts.js';
+import { AXES, freshness, validateEvents, validateSnapshot, validateSources, validateStatus } from './contracts.js';
 
 const AXIS_LABELS = { compact: 'Compact', utility: 'Utility', supply: 'Local supply' };
 const EMPTY_OPEN = 'No open proceedings are being tracked yet.';
@@ -101,7 +101,10 @@ export function renderOpen(body, events, today) {
       { class: 'open-list' },
       open.map((e) => {
         const days = dayNumber(e.comment_deadline) - dayNumber(today);
-        const when = days === 0 ? 'closes today' : `closes in ${days} day${days === 1 ? '' : 's'}`;
+        const inDays = `in ${days} day${days === 1 ? '' : 's'}`;
+        // A deadline_label marks a date that is not a written-comment deadline
+        // (a hearing, say), so it is not described as comments closing.
+        const when = e.deadline_label ? (days === 0 ? 'today' : inDays) : days === 0 ? 'closes today' : `closes ${inDays}`;
         return h(
           'li',
           {},
@@ -109,11 +112,49 @@ export function renderOpen(body, events, today) {
           h(
             'span',
             { class: 'open-meta' },
-            `Comments due ${formatDate(e.comment_deadline)} (${when}) · ${AXIS_LABELS[e.axis]}`,
+            `${e.deadline_label ?? 'Comments due'} ${formatDate(e.comment_deadline)} (${when}) · ${AXIS_LABELS[e.axis]}`,
             e.archive_url ? [' · ', h('a', { href: e.archive_url }, 'archived copy')] : null
           )
         );
       })
+    )
+  );
+}
+
+// ---- Where things stand -------------------------------------------------------
+
+// The latest figure for each tracked thing, from snapshot.json. Each card
+// shows the date its figure describes and links to where it was read; a
+// figure with no file behind it is never shown.
+export function renderNow(body, snapshot) {
+  const problem = fileProblem('snapshot.json', snapshot);
+  if (problem) return body.replaceChildren(problem);
+  const list = snapshot.state === 'ok' ? snapshot.data.figures : [];
+  if (!list.length) return body.replaceChildren(empty('No current figures have been published.'));
+
+  body.replaceChildren(
+    ...AXES.filter((axis) => list.some((f) => f.axis === axis)).map((axis) =>
+      h(
+        'div',
+        { class: 'now-axis', 'data-axis': axis },
+        h('h3', {}, AXIS_LABELS[axis]),
+        h(
+          'div',
+          { class: 'now-grid' },
+          list
+            .filter((f) => f.axis === axis)
+            .map((f) =>
+              h(
+                'div',
+                { class: 'now-card', 'data-figure': f.id },
+                h('div', { class: 'now-label' }, f.label),
+                h('div', { class: 'now-value' }, f.value),
+                f.note ? h('p', { class: 'now-note' }, f.note) : null,
+                h('div', { class: 'now-meta' }, `As of ${formatDate(f.as_of)} · `, h('a', { href: f.source_url, 'aria-label': `Source for ${f.label}` }, 'source'))
+              )
+            )
+        )
+      )
     )
   );
 }
@@ -186,6 +227,34 @@ export function renderTimeline(body, events, today) {
   body.replaceChildren(...[problem, h('div', { class: 'timeline' }, tracks, axis)].filter(Boolean));
 }
 
+// ---- The record ---------------------------------------------------------------
+
+// Every record in events.json as text, newest first: the timeline's dots carry
+// their titles only on hover or focus, which a phone never shows.
+export function renderRecord(body, events) {
+  const problem = fileProblem('events.json', events);
+  if (problem) return body.replaceChildren(problem);
+  const list = events.state === 'ok' ? events.data.events : [];
+  if (!list.length) return body.replaceChildren(empty('No records yet.'));
+
+  const sorted = [...list].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  body.replaceChildren(
+    h(
+      'ol',
+      { class: 'record-list', reversed: '' },
+      sorted.map((e) =>
+        h(
+          'li',
+          { 'data-axis': e.axis },
+          h('span', { class: 'record-meta' }, h('time', { datetime: e.date }, formatDate(e.date)), ` · ${AXIS_LABELS[e.axis]}`),
+          h('a', { href: e.source_url }, e.title),
+          e.archive_url ? h('span', { class: 'record-meta' }, h('a', { href: e.archive_url }, 'archived copy')) : null
+        )
+      )
+    )
+  );
+}
+
 // ---- Sources and freshness ----------------------------------------------------
 
 const FRESHNESS_TEXT = {
@@ -228,20 +297,25 @@ export function renderSources(body, sources, status, now) {
 async function init() {
   const panel = (name) => document.querySelector(`[data-panel="${name}"]`);
   const open = panel('open');
+  const nowBody = panel('now');
   const timeline = panel('timeline');
+  const record = panel('record');
   const sourcesBody = panel('sources');
-  if (!open || !timeline || !sourcesBody) return;
-  for (const body of [open, timeline, sourcesBody]) body.replaceChildren(empty('Loading…'));
+  if (!open || !nowBody || !timeline || !record || !sourcesBody) return;
+  for (const body of [open, nowBody, timeline, record, sourcesBody]) body.replaceChildren(empty('Loading…'));
 
-  const [sources, status, events] = await Promise.all([
+  const [sources, status, events, snapshot] = await Promise.all([
     load('data/sources.json', validateSources),
     load('data/status.json', validateStatus),
     load('data/events.json', validateEvents),
+    load('data/snapshot.json', validateSnapshot),
   ]);
   const now = Date.now();
   const today = localToday(now);
   renderOpen(open, events, today);
+  renderNow(nowBody, snapshot);
   renderTimeline(timeline, events, today);
+  renderRecord(record, events);
   renderSources(sourcesBody, sources, status, now);
   document.getElementById('dashboard')?.setAttribute('data-ready', 'true');
 }

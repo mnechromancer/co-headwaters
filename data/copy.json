@@ -49,20 +49,21 @@
     {
       "id": "C5",
       "kind": "fact",
-      "text": "Lake Powell and Lake Mead have reached record-low combined storage.",
+      "text": "Lakes Powell and Mead hit record-low combined storage in July and now hold about half the usual.",
       "cue": {
         "event": "stateEnter",
         "state": "Oklahoma"
       },
-      "as_of": "2026-10-16",
-      "source_label": "Reclamation data, as reported by The Salt Lake Tribune, July 17, 2026",
+      "as_of": "2026-12-18",
+      "source_label": "Reclamation data, as reported by The Salt Lake Tribune, July 17, 2026; NIDIS, Dec. 3, 2026",
       "source_url": "https://www.sltrib.com/news/environment/2026/07/17/combined-storage-lake-powell-lake/",
       "retrieved": "2026-09-20",
       "verify_before_ship": false,
-      "notes": "Re-confirmed 2026-10-16 from search results (the source pages are not fetchable from the build container). Combined live storage fell to about 12,675,509 acre-feet on July 12, 2026, below the previous record low of 12,677,161 acre-feet (March 14, 2023), per Reclamation data; reporting through Oct. 8 says storage has kept falling.",
+      "notes": "Re-confirmed 2026-10-16 from search results (the source pages are not fetchable from the build container). Combined live storage fell to about 12,675,509 acre-feet on July 12, 2026, below the previous record low of 12,677,161 acre-feet (March 14, 2023), per Reclamation data; reporting through Oct. 8 says storage has kept falling. Re-checked 2026-12-18 (drought.gov, Dec. 3, 2026, read from the build container): combined Powell and Mead storage rose 1.63 million acre-feet from Sept. 30 to Nov. 29 after the wettest October inflow since 1991, and on Nov. 29 stood at 52% of the historical median, second-lowest in the analysis period. The reservoirs are no longer at the record low, so the caption now dates the record to July and states the rise.",
       "also": [
         "https://www.western-water.com/2026/08/21/the-decision-colorado-river-gets-2-year-plan-amid-record-lows/",
-        "https://weather.com/2026/10/08/news/climate/americas-two-largest-reservoirs-are-hitting-record-lows"
+        "https://weather.com/2026/10/08/news/climate/americas-two-largest-reservoirs-are-hitting-record-lows",
+        "https://www.drought.gov/news/remarkable-autumn-lake-powell-recovery-remains-long-way-2026-12-03"
       ]
     },
     {
@@ -104,12 +105,12 @@
       "cue": {
         "event": "end"
       },
-      "as_of": "2026-10-16",
+      "as_of": "2026-12-18",
       "source_label": "Denver Water, Board Resolution #002a-2026, Aug. 26, 2026",
       "source_url": "https://www.denverwater.org/drought/board-resolution-002a-2026",
       "retrieved": "2026-09-20",
       "verify_before_ship": false,
-      "notes": "Re-confirmed 2026-10-16 from search results (the source pages are not fetchable from the build container). Lawn watering and spray irrigation stop after Sept. 30, 2026; hand-watering of trees and gardens allowed; ban holds until the board decides how and when watering resumes, expected into spring 2027. Dated; re-check before each deploy. Shortened for length 2026-10-16.",
+      "notes": "Re-confirmed 2026-10-16 from search results (the source pages are not fetchable from the build container). Lawn watering and spray irrigation stop after Sept. 30, 2026; hand-watering of trees and gardens allowed; ban holds until the board decides how and when watering resumes, expected into spring 2027. Dated; re-check before each deploy. Shortened for length 2026-10-16. Re-checked 2026-12-18 (denverwater.org/drought and Denver Water's Dec. 14, 2026 supply update, read from the build container): the ban is in effect until further board action, and Denver Water says sprinklers need to remain off in spring 2027 pending a board resolution. Wording unchanged.",
       "also": [
         "https://www.denverwater.org/tap/drought-conditions-worsen-denver-board-water-commissioners-declares-formal-end-lawn-watering"
       ]

@@ -10,7 +10,8 @@ keyboard, returning-visitor flag and `?replay=1`, blocked storage, reduced motio
 shared-element transition landing on the panel without a jump, river hover). `dashboard.spec.js`
 covers M6: every panel state, driven by routing `tests/fixtures/*.json` in place of the watcher
 files (fixtures are never deployed). `acceptance.spec.js` covers M7: contrast, payload, third-party
-requests, layout shift, keyboard-only run, screen-reader tree. `perf.spec.js` measures frame rate
+requests, layout shift, keyboard-only run, screen-reader tree. `pages.spec.js` covers the reading pages: clean load, shared header, every internal link and
+fragment resolving, no sideways scroll on a phone, no third-party requests. `perf.spec.js` measures frame rate
 at 4x CPU throttle; it is excluded from `npm test` and runs with `npm run perf`.
 
 ```bash

@@ -426,7 +426,10 @@ function readCaptions() {
 // and a failure just means the intro plays.
 const SEEN_KEY = 'headwaters:intro-seen';
 
+// ?view=record is how the reading pages link here: straight to the record.
+// The intro stays one click away (the footer's "Replay intro").
 function introSeen() {
+  if (new URLSearchParams(location.search).get('view') === 'record') return true;
   try {
     return localStorage.getItem(SEEN_KEY) === '1';
   } catch {

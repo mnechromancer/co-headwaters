@@ -341,6 +341,22 @@ body.dashboard-mode #intro { display: none; }
 body.transitioning #dashboard,
 body.dashboard-mode #dashboard { display: block; }
 
+.dash-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--ink);
+  margin-bottom: 16px;
+}
+.dash-nav a { color: var(--ink); text-decoration: none; padding: 6px 0; }
+.dash-nav a:hover { text-decoration: underline; }
+.dash-nav a[aria-current="page"] { border-bottom: 2px solid var(--river); }
+
 .dash-header h1 {
   font-size: 28px;
   margin: 8px 0 4px;
@@ -503,6 +519,29 @@ body.dashboard-mode .river-hit { pointer-events: stroke; }
 .source-name { font-weight: 600; }
 .source-status { display: block; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .source-row .warning { margin-top: 6px; }
+
+/* Where things stand */
+.now-axis { margin: 0 0 18px; }
+.now-axis:last-child { margin-bottom: 0; }
+.now-axis h3 { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--ink); margin: 0 0 8px; }
+.now-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.now-card { border: 1px solid var(--border); padding: 12px 14px; }
+.now-label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.now-value { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 4px; }
+.now-note { font-size: 14px; margin: 0 0 6px; }
+.now-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+/* The record */
+.record-list { list-style: none; margin: 0; padding: 0; }
+.record-list li { padding: 10px 0; border-top: 1px solid var(--border); }
+.record-list li:first-child { border-top: none; padding-top: 0; }
+.record-meta { display: block; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+/* Read and act */
+.more-intro { margin: 0 0 12px; }
+.more-list { list-style: none; margin: 0; padding: 0; }
+.more-list li { padding: 10px 0; border-top: 1px solid var(--border); }
+.more-meta { display: block; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 
 .dash-footer {
   font-family: var(--mono);

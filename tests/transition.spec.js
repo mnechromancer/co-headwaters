@@ -157,6 +157,7 @@ test.describe('screenshots @screenshot', () => {
   });
 
   test('dashboard, no data files published', async ({ page }) => {
+    await page.route(/\/data\/(events|snapshot)\.json$/, (route) => route.fulfill({ status: 404, body: 'not found' }));
     await page.addInitScript((key) => localStorage.setItem(key, '1'), SEEN_KEY);
     await page.clock.setFixedTime(new Date('2026-10-16T12:00:00Z'));
     await page.goto('/index.html');

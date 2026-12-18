@@ -23,7 +23,7 @@ async function openDebug(page) {
   // publishes them (the dashboard renders an explicit missing state).
   page.on('console', (msg) => {
     const url = msg.location().url;
-    const expected404 = url.endsWith('/favicon.ico') || url.endsWith('/data/status.json') || url.endsWith('/data/events.json');
+    const expected404 = url.endsWith('/favicon.ico') || url.endsWith('/data/status.json');
     if (msg.type() === 'error' && !expected404) errors.push(msg.text());
   });
   await page.goto('/index.html?debug=1');

@@ -1,0 +1,5 @@
+{
+  "events": [
+    { "id": "fx-hearing-1", "date": "2026-06-12", "axis": "utility", "title": "Fixture: utility record with a hearing", "source_url": "https://example.org/fixture/hearing-1", "archive_url": null, "comment_deadline": "2026-10-20", "deadline_label": "Public comment hearing" }
+  ]
+}
