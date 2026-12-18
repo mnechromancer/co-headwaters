@@ -8,7 +8,7 @@ deployable on GitHub Pages as-is.
 
 The reading pages came from [`headwaters`](https://github.com/mnechromancer/headwaters)
 (mnechromancer.github.io/headwaters) on 2026-12-18 and were brought up to date in the move. That
-repo's pages are the earlier copies; which address the single site keeps is still to be decided.
+repo's pages now forward here, so links to the old address keep working.
 
 The intro and record were built from [`docs/HEADWATERS_INTRO_PLAN.md`](docs/HEADWATERS_INTRO_PLAN.md).
 The Pages deploy publishes only the files listed in `scripts/site.mjs` (the six pages, `assets/`
