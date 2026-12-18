@@ -96,6 +96,34 @@ export function validateEvents(doc) {
   return errors;
 }
 
+export function validateSnapshot(doc) {
+  const errors = [];
+  if (!isObject(doc)) return ['snapshot: not an object'];
+  exactKeys(doc, ['figures'], 'snapshot', errors);
+  if (!Array.isArray(doc.figures)) {
+    if ('figures' in doc) errors.push('snapshot.figures: not an array');
+    return errors;
+  }
+  const ids = new Set();
+  doc.figures.forEach((f, i) => {
+    const where = `figures[${i}]`;
+    if (!isObject(f)) return errors.push(`${where}: not an object`);
+    exactKeys(f, ['id', 'axis', 'label', 'value', 'note', 'as_of', 'source_url'], where, errors);
+    if ('id' in f) {
+      if (!nonEmpty(f.id)) errors.push(`${where}.id: empty or not a string`);
+      else if (ids.has(f.id)) errors.push(`${where}.id: duplicate "${f.id}"`);
+      ids.add(f.id);
+    }
+    if ('axis' in f && !AXES.includes(f.axis)) errors.push(`${where}.axis: not one of ${AXES.join(', ')}`);
+    if ('label' in f && !nonEmpty(f.label)) errors.push(`${where}.label: empty or not a string`);
+    if ('value' in f && !nonEmpty(f.value)) errors.push(`${where}.value: empty or not a string`);
+    if ('note' in f && f.note !== null && typeof f.note !== 'string') errors.push(`${where}.note: not a string or null`);
+    if ('as_of' in f && !isDate(f.as_of)) errors.push(`${where}.as_of: not YYYY-MM-DD`);
+    if ('source_url' in f && !isHttpsUrl(f.source_url)) errors.push(`${where}.source_url: not an https URL`);
+  });
+  return errors;
+}
+
 export function validateSources(doc) {
   const errors = [];
   if (!isObject(doc) || !Array.isArray(doc.sources) || doc.sources.length === 0) return ['sources: missing sources list'];

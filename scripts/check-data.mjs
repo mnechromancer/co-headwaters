@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { validateEvents, validateSources, validateStatus } from '../assets/contracts.js';
+import { validateEvents, validateSnapshot, validateSources, validateStatus } from '../assets/contracts.js';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -20,6 +20,7 @@ const kinds = {
   status: { schema: ajv.compile(read('schema/status.schema.json')), runtime: validateStatus },
   events: { schema: ajv.compile(read('schema/events.schema.json')), runtime: validateEvents },
   sources: { schema: ajv.compile(read('schema/sources.schema.json')), runtime: validateSources },
+  snapshot: { schema: ajv.compile(read('schema/snapshot.schema.json')), runtime: validateSnapshot },
 };
 
 // Constraints JSON Schema can't express; the runtime validator enforces them.
@@ -27,6 +28,10 @@ function extra(kind, doc) {
   if (kind === 'events' && Array.isArray(doc?.events)) {
     const ids = doc.events.map((e) => e?.id);
     if (new Set(ids).size !== ids.length) return ['duplicate event id'];
+  }
+  if (kind === 'snapshot' && Array.isArray(doc?.figures)) {
+    const ids = doc.figures.map((f) => f?.id);
+    if (new Set(ids).size !== ids.length) return ['duplicate figure id'];
   }
   return [];
 }
@@ -51,7 +56,7 @@ console.log('Fixtures:');
 for (const f of readdirSync(join(ROOT, 'tests/fixtures')).filter((x) => x.endsWith('.json')).sort()) {
   const kind = f.split('-')[0];
   if (!kinds[kind]) {
-    failures.push(`tests/fixtures/${f}: name must start with status-, events- or sources-`);
+    failures.push(`tests/fixtures/${f}: name must start with status-, events-, snapshot- or sources-`);
     continue;
   }
   check(kind, `tests/fixtures/${f}`, !f.includes('-invalid'));
@@ -59,7 +64,7 @@ for (const f of readdirSync(join(ROOT, 'tests/fixtures')).filter((x) => x.endsWi
 
 console.log('Published data:');
 check('sources', 'data/sources.json', true);
-for (const kind of ['status', 'events']) {
+for (const kind of ['status', 'events', 'snapshot']) {
   if (existsSync(join(ROOT, `data/${kind}.json`))) check(kind, `data/${kind}.json`, true);
   else console.log(`  absent  data/${kind}.json (dashboard shows its missing state)`);
 }

@@ -1,0 +1,94 @@
+{
+  "figures": [
+    {
+      "id": "powell-elevation",
+      "axis": "compact",
+      "label": "Lake Powell elevation",
+      "value": "3,541.43 ft",
+      "note": "End of November. Glen Canyon Dam stops generating power below 3,490 ft.",
+      "as_of": "2026-11-30",
+      "source_url": "https://www.usbr.gov/lc/region/g4000/24mo_MIN.pdf"
+    },
+    {
+      "id": "mead-elevation",
+      "axis": "compact",
+      "label": "Lake Mead elevation",
+      "value": "1,041.35 ft",
+      "note": "End of November. The summer low was 1,038.87 ft.",
+      "as_of": "2026-11-30",
+      "source_url": "https://www.usbr.gov/lc/region/g4000/24mo_MIN.pdf"
+    },
+    {
+      "id": "powell-mead-storage",
+      "axis": "compact",
+      "label": "Powell and Mead storage",
+      "value": "52% of median",
+      "note": "Second-lowest for the date, after gaining 1.63 million acre-feet since Sept. 30.",
+      "as_of": "2026-11-29",
+      "source_url": "https://www.drought.gov/news/remarkable-autumn-lake-powell-recovery-remains-long-way-2026-12-03"
+    },
+    {
+      "id": "powell-dry-case",
+      "axis": "compact",
+      "label": "Lake Powell, dry-case projection",
+      "value": "3,513 ft by Sept. 2028",
+      "note": "Reclamation's December probable-minimum study: 23 ft above the power-generation floor.",
+      "as_of": "2026-12-15",
+      "source_url": "https://www.usbr.gov/lc/region/g4000/24mo_MIN.pdf"
+    },
+    {
+      "id": "xcel-electric",
+      "axis": "utility",
+      "label": "Xcel electric rate increase",
+      "value": "$157 million a year",
+      "note": "Xcel asked for $356 million. In effect since Aug. 29, 2026.",
+      "as_of": "2026-08-24",
+      "source_url": "https://content.govdelivery.com/accounts/CODORA/bulletins/42a8336"
+    },
+    {
+      "id": "xcel-gas",
+      "axis": "utility",
+      "label": "Xcel gas rate increase",
+      "value": "$122.7 million a year",
+      "note": "Xcel asked for $190 million. In effect since Oct. 6, 2026.",
+      "as_of": "2026-09-04",
+      "source_url": "https://puc.colorado.gov/press-release/puc-cuts-xcel-energys-natural-gas-rate-request"
+    },
+    {
+      "id": "denver-storage",
+      "axis": "supply",
+      "label": "Denver Water reservoirs",
+      "value": "65% full",
+      "note": "The average for this time of year is 88%.",
+      "as_of": "2026-12-14",
+      "source_url": "https://www.denverwater.org/tap/denver-water-snowpack-and-water-supply-update"
+    },
+    {
+      "id": "snowpack-south-platte",
+      "axis": "supply",
+      "label": "Snowpack, South Platte basin",
+      "value": "75% of normal",
+      "note": "13th-lowest for the date in Denver Water's collection area.",
+      "as_of": "2026-12-14",
+      "source_url": "https://www.denverwater.org/tap/denver-water-snowpack-and-water-supply-update"
+    },
+    {
+      "id": "snowpack-colorado",
+      "axis": "supply",
+      "label": "Snowpack, Colorado River basin",
+      "value": "52% of normal",
+      "note": "Fourth-lowest for the date in Denver Water's collection area.",
+      "as_of": "2026-12-14",
+      "source_url": "https://www.denverwater.org/tap/denver-water-snowpack-and-water-supply-update"
+    },
+    {
+      "id": "denver-lawn-watering",
+      "axis": "supply",
+      "label": "Denver lawn watering",
+      "value": "Banned",
+      "note": "Since Oct. 1, 2026, until the board acts. Hand-watering of trees and gardens is allowed.",
+      "as_of": "2026-12-18",
+      "source_url": "https://www.denverwater.org/drought"
+    }
+  ]
+}

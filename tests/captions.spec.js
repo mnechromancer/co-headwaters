@@ -227,13 +227,13 @@ test.describe('prefers-reduced-motion', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('shows the captions as text, a link into the dashboard, and the dashboard shell', async ({ page }) => {
+  test('shows the captions as text, a link into the record, and the record shell', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.locator('#caption-list')).toBeVisible();
     for (const c of captions) await expect(page.getByText(c.text, { exact: true })).toBeVisible();
     await expect(page.locator('#map')).toBeHidden();
     await expect(page.locator('#skip')).toBeHidden();
-    await expect(page.getByRole('link', { name: 'Go to the dashboard' })).toHaveAttribute('href', '#dashboard');
+    await expect(page.getByRole('link', { name: 'Go to the record' })).toHaveAttribute('href', '#dashboard');
     await expect(page.locator('#dashboard')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Open this week' })).toBeVisible();
   });

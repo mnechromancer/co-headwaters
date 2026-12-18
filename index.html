@@ -24,7 +24,7 @@
 
     <noscript>
       <p class="noscript-note">This page normally plays an animated map of where Colorado's rivers
-      begin. Its captions are listed below. <a href="#dashboard">Go to the dashboard</a>.</p>
+      begin. Its captions are listed below. <a href="#dashboard">Go to the record</a>, or read the <a href="explainers.html">explainers</a>, <a href="campaigns.html">campaigns</a> and <a href="organizer-library.html">organizer library</a>.</p>
     </noscript>
 
     <ol id="caption-list" class="visually-hidden">
@@ -53,6 +53,12 @@
 
   <main id="dashboard" aria-labelledby="dash-title">
     <header class="dash-header">
+      <nav class="dash-nav" aria-label="Site">
+        <a href="index.html?view=record" aria-current="page">Record</a>
+        <a href="explainers.html">Explainers</a>
+        <a href="campaigns.html">Campaigns</a>
+        <a href="organizer-library.html">Organizer library</a>
+      </nav>
       <h1 id="dash-title" tabindex="-1">Headwaters</h1>
       <p class="dash-sub">Colorado water and energy decisions: what is open now, and what the record covers.</p>
     </header>
@@ -66,6 +72,12 @@
     <section class="panel" id="panel-open" aria-labelledby="h-open">
       <h2 id="h-open">Open this week</h2>
       <div class="panel-body" data-panel="open"></div>
+      <noscript><p class="empty-state">This panel reads published data files and needs JavaScript.</p></noscript>
+    </section>
+
+    <section class="panel" id="panel-now" aria-labelledby="h-now">
+      <h2 id="h-now">Where things stand</h2>
+      <div class="panel-body" data-panel="now"></div>
       <noscript><p class="empty-state">This panel reads published data files and needs JavaScript.</p></noscript>
     </section>
 
@@ -89,18 +101,18 @@
 
     <section class="panel" id="panel-more" aria-labelledby="h-more">
       <h2 id="h-more">Read and act</h2>
-      <p class="more-intro">The record above says what happened. The Headwaters organizing site says what it means and what to do about it.</p>
+      <p class="more-intro">The record says what happened. These pages say what it means and what to do about it.</p>
       <ul class="more-list">
-        <li><a href="https://mnechromancer.github.io/headwaters/explainers/three-axes.html">Colorado won the water fight and lost the water</a><span class="more-meta">Explainer: the compact, the utility and the local supply as three separate exposures</span></li>
-        <li><a href="https://mnechromancer.github.io/headwaters/explainers/rate-case-cost.html">What a $157 million rate cut still costs you</a><span class="more-meta">Explainer: rate-case arithmetic</span></li>
-        <li><a href="https://mnechromancer.github.io/headwaters/campaigns.html">Campaigns</a><span class="more-meta">What is open, what is being watched, what is decided</span></li>
-        <li><a href="https://mnechromancer.github.io/headwaters/organizer-library.html">Organizer library</a><span class="more-meta">Comment templates and where to send them</span></li>
+        <li><a href="explainers/three-axes.html">Colorado won the water fight and lost the water</a><span class="more-meta">Explainer: the compact, the utility and the local supply as three separate exposures</span></li>
+        <li><a href="explainers/rate-case-cost.html">What a $157 million rate cut still costs you</a><span class="more-meta">Explainer: rate-case arithmetic</span></li>
+        <li><a href="campaigns.html">Campaigns</a><span class="more-meta">What is open, what is being watched, what is decided</span></li>
+        <li><a href="organizer-library.html">Organizer library</a><span class="more-meta">Comment templates and where to send them</span></li>
       </ul>
     </section>
 
     <footer class="dash-footer">
       <p><a href="?replay=1">Replay intro</a> · <a href="#methodology">Methodology</a> · <a href="https://github.com/mnechromancer/co-headwaters">Source</a></p>
-      <p id="methodology">Methodology: records are entered by hand from the agency's own document or a named news report, and each one links to its source. Nothing is shown without one. Automatic polling of the sources is not running yet, so their freshness is reported as unknown.</p>
+      <p id="methodology">Methodology: records and figures are entered by hand from the agency's own document or a named news report, and each one links to its source. Nothing is shown without one. Automatic polling of the sources is not running yet, so their freshness is reported as unknown.</p>
       <p>Scope: Colorado only.</p>
     </footer>
   </main>

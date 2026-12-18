@@ -1,11 +1,11 @@
-// Dashboard shell. Reads data/sources.json, data/status.json and
-// data/events.json and renders each panel from what those files actually
+// Dashboard shell. Reads data/sources.json, data/status.json,
+// data/events.json and data/snapshot.json and renders each panel from what those files actually
 // contain. Nothing here invents a value: a missing file, a file that fails
 // validation, or a stale poll each get an explicit state (plan 0.4, 7).
 //
 // The basin map panel is filled by intro.js (the intro map moves into it).
 
-import { AXES, freshness, validateEvents, validateSources, validateStatus } from './contracts.js';
+import { AXES, freshness, validateEvents, validateSnapshot, validateSources, validateStatus } from './contracts.js';
 
 const AXIS_LABELS = { compact: 'Compact', utility: 'Utility', supply: 'Local supply' };
 const EMPTY_OPEN = 'No open proceedings are being tracked yet.';
@@ -117,6 +117,44 @@ export function renderOpen(body, events, today) {
           )
         );
       })
+    )
+  );
+}
+
+// ---- Where things stand -------------------------------------------------------
+
+// The latest figure for each tracked thing, from snapshot.json. Each card
+// shows the date its figure describes and links to where it was read; a
+// figure with no file behind it is never shown.
+export function renderNow(body, snapshot) {
+  const problem = fileProblem('snapshot.json', snapshot);
+  if (problem) return body.replaceChildren(problem);
+  const list = snapshot.state === 'ok' ? snapshot.data.figures : [];
+  if (!list.length) return body.replaceChildren(empty('No current figures have been published.'));
+
+  body.replaceChildren(
+    ...AXES.filter((axis) => list.some((f) => f.axis === axis)).map((axis) =>
+      h(
+        'div',
+        { class: 'now-axis', 'data-axis': axis },
+        h('h3', {}, AXIS_LABELS[axis]),
+        h(
+          'div',
+          { class: 'now-grid' },
+          list
+            .filter((f) => f.axis === axis)
+            .map((f) =>
+              h(
+                'div',
+                { class: 'now-card', 'data-figure': f.id },
+                h('div', { class: 'now-label' }, f.label),
+                h('div', { class: 'now-value' }, f.value),
+                f.note ? h('p', { class: 'now-note' }, f.note) : null,
+                h('div', { class: 'now-meta' }, `As of ${formatDate(f.as_of)} · `, h('a', { href: f.source_url, 'aria-label': `Source for ${f.label}` }, 'source'))
+              )
+            )
+        )
+      )
     )
   );
 }
@@ -259,20 +297,23 @@ export function renderSources(body, sources, status, now) {
 async function init() {
   const panel = (name) => document.querySelector(`[data-panel="${name}"]`);
   const open = panel('open');
+  const nowBody = panel('now');
   const timeline = panel('timeline');
   const record = panel('record');
   const sourcesBody = panel('sources');
-  if (!open || !timeline || !record || !sourcesBody) return;
-  for (const body of [open, timeline, record, sourcesBody]) body.replaceChildren(empty('Loading…'));
+  if (!open || !nowBody || !timeline || !record || !sourcesBody) return;
+  for (const body of [open, nowBody, timeline, record, sourcesBody]) body.replaceChildren(empty('Loading…'));
 
-  const [sources, status, events] = await Promise.all([
+  const [sources, status, events, snapshot] = await Promise.all([
     load('data/sources.json', validateSources),
     load('data/status.json', validateStatus),
     load('data/events.json', validateEvents),
+    load('data/snapshot.json', validateSnapshot),
   ]);
   const now = Date.now();
   const today = localToday(now);
   renderOpen(open, events, today);
+  renderNow(nowBody, snapshot);
   renderTimeline(timeline, events, today);
   renderRecord(record, events);
   renderSources(sourcesBody, sources, status, now);

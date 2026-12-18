@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { shippedFiles } from '../scripts/site.mjs';
 import { buildSchedule, timeline } from '../assets/captions.js';
 
 const root = new URL('../', import.meta.url);
@@ -58,7 +59,7 @@ test('text colors meet 4.5:1 and river lines 3:1 against their backgrounds', () 
 // ---- Payload ----------------------------------------------------------------------
 
 test('payload: map.json <= 250 KB and the whole site <= 400 KB gzipped', () => {
-  const shipped = ['index.html', ...['assets', 'data'].flatMap((dir) => readdirSync(new URL(`${dir}/`, root)).map((f) => `${dir}/${f}`))];
+  const shipped = shippedFiles();
   const gz = (p) => gzipSync(read(p)).length;
   const total = shipped.reduce((sum, p) => sum + gz(p), 0);
   console.log(`gzipped: map.json ${(gz('data/map.json') / 1024).toFixed(1)} KB, site ${(total / 1024).toFixed(1)} KB (${shipped.length} files)`);
@@ -113,7 +114,7 @@ test('no layout shift while the intro plays through a caption change', async ({ 
 
 test('keyboard-only run: skip, land on the dashboard heading, tab through without traps', async ({ page }) => {
   // No published records, so the tab order below does not depend on the data.
-  await page.route('**/data/events.json', (route) => route.fulfill({ status: 404, body: 'not found' }));
+  await page.route(/\/data\/(events|snapshot)\.json$/, (route) => route.fulfill({ status: 404, body: 'not found' }));
   await page.goto('/index.html');
   await expect(page.locator('#map .river-line')).toHaveCount(map.rivers.length);
   await page.keyboard.press('Tab');

@@ -12,8 +12,8 @@ const NOW = new Date('2026-10-16T12:00:00Z'); // 06:00 in Denver
 test.use({ timezoneId: 'America/Denver' });
 
 // body: fixture file name, or { status, body } for a raw response, or null for 404.
-async function openDashboard(page, { status = null, events = null } = {}) {
-  for (const [file, spec] of [['status', status], ['events', events]]) {
+async function openDashboard(page, { status = null, events = null, snapshot = null } = {}) {
+  for (const [file, spec] of [['status', status], ['events', events], ['snapshot', snapshot]]) {
     await page.route(`**/data/${file}.json`, (route) => {
       if (spec === null) return route.fulfill({ status: 404, body: 'not found' });
       if (typeof spec === 'string') return route.fulfill({ status: 200, contentType: 'application/json', body: fixture(spec) });
@@ -28,6 +28,7 @@ async function openDashboard(page, { status = null, events = null } = {}) {
 
 const openPanel = (page) => page.locator('[data-panel="open"]');
 const timelinePanel = (page) => page.locator('[data-panel="timeline"]');
+const nowPanel = (page) => page.locator('[data-panel="now"]');
 const recordPanel = (page) => page.locator('[data-panel="record"]');
 const sourcesPanel = (page) => page.locator('[data-panel="sources"]');
 const row = (page, id) => page.locator(`.source-row[data-source="${id}"]`);
@@ -41,6 +42,7 @@ test.describe('no data files published', () => {
     await expect(timelinePanel(page).locator('.tl-empty')).toHaveText(['No records yet', 'No records yet', 'No records yet']);
     await expect(timelinePanel(page).locator('.tl-tick').first()).toBeAttached();
     await expect(recordPanel(page)).toHaveText('No records yet.');
+    await expect(nowPanel(page)).toHaveText('No current figures have been published.');
     await expect(sourcesPanel(page).locator('.source-row')).toHaveCount(sources.length);
     for (const s of sources) {
       await expect(row(page, s.id)).toContainText(s.label);
@@ -169,11 +171,32 @@ test('every source in data/sources.json gets a row', async ({ page }) => {
   await expect(sourcesPanel(page).locator('.source-name')).toHaveText(sources.map((s) => s.label));
 });
 
-test('the dashboard links to the organizing site', async ({ page }) => {
+test.describe('snapshot.json', () => {
+  test('each figure shows its value, the date it describes and its source, grouped by axis', async ({ page }) => {
+    await openDashboard(page, { snapshot: 'snapshot-two.json' });
+    await expect(nowPanel(page).locator('.now-axis h3')).toHaveText(['Compact', 'Local supply']);
+    const card = nowPanel(page).locator('[data-figure="fx-a"]');
+    await expect(card).toContainText('Fixture: reservoirs');
+    await expect(card.locator('.now-value')).toHaveText('65% full');
+    await expect(card).toContainText('Fixture note.');
+    await expect(card).toContainText('As of Oct 14, 2026');
+    await expect(card.getByRole('link')).toHaveAttribute('href', 'https://example.org/fixture/a');
+    await expect(nowPanel(page).locator('[data-figure="fx-b"] .now-note')).toHaveCount(0);
+  });
+
+  test('an invalid file is flagged and no figure from it is shown', async ({ page }) => {
+    await openDashboard(page, { snapshot: 'snapshot-invalid.json' });
+    await expect(nowPanel(page).locator('.warning')).toContainText('INVALID');
+    await expect(nowPanel(page).locator('.now-card')).toHaveCount(0);
+  });
+});
+
+test('the record links to the reading pages, and they exist', async ({ page, request }) => {
   await openDashboard(page);
-  const links = page.locator('#panel-more a');
-  await expect(links).toHaveCount(4);
-  for (const href of await links.evaluateAll((els) => els.map((a) => a.getAttribute('href')))) {
-    expect(href).toMatch(/^https:\/\/mnechromancer\.github\.io\/headwaters\//);
+  const hrefs = await page.locator('#panel-more a, .dash-nav a').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
+  expect(hrefs).toHaveLength(8);
+  for (const href of hrefs) {
+    expect(href).not.toMatch(/^https?:/);
+    expect((await request.get(`/${href}`)).status(), href).toBe(200);
   }
 });

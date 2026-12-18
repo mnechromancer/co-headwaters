@@ -1,0 +1,5 @@
+{
+  "figures": [
+    { "id": "fx-a", "axis": "supply", "label": "Fixture: no source", "value": "65% full", "note": null, "as_of": "2026-10-14" }
+  ]
+}
