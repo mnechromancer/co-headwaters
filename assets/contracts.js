@@ -1,4 +1,4 @@
-// Runtime checks for the watcher's data files, mirroring schema/*.schema.json
+// Runtime checks for the data files, mirroring schema/*.schema.json
 // (the site has no dependencies, so no JSON Schema library at runtime).
 // scripts/check-data.mjs checks that these agree with the schemas on every
 // fixture in tests/fixtures. A file that fails is shown as invalid and none
@@ -38,9 +38,9 @@ function isHttpsUrl(s) {
   }
 }
 
-function exactKeys(obj, keys, where, errors) {
+function exactKeys(obj, keys, where, errors, optional = []) {
   for (const k of keys) if (!(k in obj)) errors.push(`${where}: missing ${k}`);
-  for (const k of Object.keys(obj)) if (!keys.includes(k)) errors.push(`${where}: unexpected ${k}`);
+  for (const k of Object.keys(obj)) if (!keys.includes(k) && !optional.includes(k)) errors.push(`${where}: unexpected ${k}`);
 }
 
 const nonEmpty = (v) => typeof v === 'string' && v.length > 0;
@@ -79,7 +79,7 @@ export function validateEvents(doc) {
   doc.events.forEach((e, i) => {
     const where = `events[${i}]`;
     if (!isObject(e)) return errors.push(`${where}: not an object`);
-    exactKeys(e, ['id', 'date', 'axis', 'title', 'source_url', 'archive_url', 'comment_deadline'], where, errors);
+    exactKeys(e, ['id', 'date', 'axis', 'title', 'source_url', 'archive_url', 'comment_deadline'], where, errors, ['deadline_label']);
     if ('id' in e) {
       if (!nonEmpty(e.id)) errors.push(`${where}.id: empty or not a string`);
       else if (ids.has(e.id)) errors.push(`${where}.id: duplicate "${e.id}"`);
@@ -91,6 +91,7 @@ export function validateEvents(doc) {
     if ('source_url' in e && !isHttpsUrl(e.source_url)) errors.push(`${where}.source_url: not an https URL`);
     if ('archive_url' in e && e.archive_url !== null && !isHttpsUrl(e.archive_url)) errors.push(`${where}.archive_url: not an https URL or null`);
     if ('comment_deadline' in e && e.comment_deadline !== null && !isDate(e.comment_deadline)) errors.push(`${where}.comment_deadline: not YYYY-MM-DD or null`);
+    if ('deadline_label' in e && !nonEmpty(e.deadline_label)) errors.push(`${where}.deadline_label: empty or not a string`);
   });
   return errors;
 }

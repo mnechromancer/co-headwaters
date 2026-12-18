@@ -101,7 +101,10 @@ export function renderOpen(body, events, today) {
       { class: 'open-list' },
       open.map((e) => {
         const days = dayNumber(e.comment_deadline) - dayNumber(today);
-        const when = days === 0 ? 'closes today' : `closes in ${days} day${days === 1 ? '' : 's'}`;
+        const inDays = `in ${days} day${days === 1 ? '' : 's'}`;
+        // A deadline_label marks a date that is not a written-comment deadline
+        // (a hearing, say), so it is not described as comments closing.
+        const when = e.deadline_label ? (days === 0 ? 'today' : inDays) : days === 0 ? 'closes today' : `closes ${inDays}`;
         return h(
           'li',
           {},
@@ -109,7 +112,7 @@ export function renderOpen(body, events, today) {
           h(
             'span',
             { class: 'open-meta' },
-            `Comments due ${formatDate(e.comment_deadline)} (${when}) · ${AXIS_LABELS[e.axis]}`,
+            `${e.deadline_label ?? 'Comments due'} ${formatDate(e.comment_deadline)} (${when}) · ${AXIS_LABELS[e.axis]}`,
             e.archive_url ? [' · ', h('a', { href: e.archive_url }, 'archived copy')] : null
           )
         );
@@ -186,6 +189,34 @@ export function renderTimeline(body, events, today) {
   body.replaceChildren(...[problem, h('div', { class: 'timeline' }, tracks, axis)].filter(Boolean));
 }
 
+// ---- The record ---------------------------------------------------------------
+
+// Every record in events.json as text, newest first: the timeline's dots carry
+// their titles only on hover or focus, which a phone never shows.
+export function renderRecord(body, events) {
+  const problem = fileProblem('events.json', events);
+  if (problem) return body.replaceChildren(problem);
+  const list = events.state === 'ok' ? events.data.events : [];
+  if (!list.length) return body.replaceChildren(empty('No records yet.'));
+
+  const sorted = [...list].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  body.replaceChildren(
+    h(
+      'ol',
+      { class: 'record-list', reversed: '' },
+      sorted.map((e) =>
+        h(
+          'li',
+          { 'data-axis': e.axis },
+          h('span', { class: 'record-meta' }, h('time', { datetime: e.date }, formatDate(e.date)), ` · ${AXIS_LABELS[e.axis]}`),
+          h('a', { href: e.source_url }, e.title),
+          e.archive_url ? h('span', { class: 'record-meta' }, h('a', { href: e.archive_url }, 'archived copy')) : null
+        )
+      )
+    )
+  );
+}
+
 // ---- Sources and freshness ----------------------------------------------------
 
 const FRESHNESS_TEXT = {
@@ -229,9 +260,10 @@ async function init() {
   const panel = (name) => document.querySelector(`[data-panel="${name}"]`);
   const open = panel('open');
   const timeline = panel('timeline');
+  const record = panel('record');
   const sourcesBody = panel('sources');
-  if (!open || !timeline || !sourcesBody) return;
-  for (const body of [open, timeline, sourcesBody]) body.replaceChildren(empty('Loading…'));
+  if (!open || !timeline || !record || !sourcesBody) return;
+  for (const body of [open, timeline, record, sourcesBody]) body.replaceChildren(empty('Loading…'));
 
   const [sources, status, events] = await Promise.all([
     load('data/sources.json', validateSources),
@@ -242,6 +274,7 @@ async function init() {
   const today = localToday(now);
   renderOpen(open, events, today);
   renderTimeline(timeline, events, today);
+  renderRecord(record, events);
   renderSources(sourcesBody, sources, status, now);
   document.getElementById('dashboard')?.setAttribute('data-ready', 'true');
 }

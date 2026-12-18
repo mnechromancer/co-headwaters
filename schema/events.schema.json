@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "events.schema.json",
   "title": "Tracked events (data/events.json)",
-  "description": "Dated records on the three axes (compact, utility, local supply). Every event links to its source. Event ids must be unique (checked by the runtime validator and scripts/check-data.mjs; JSON Schema cannot express it).",
+  "description": "Dated records on the three axes (compact, utility, local supply). Every event links to its source. For a proceeding that is open for comment, date is when it was filed or opened and comment_deadline is the last date to take part. Event ids must be unique (checked by the runtime validator and scripts/check-data.mjs; JSON Schema cannot express it).",
   "type": "object",
   "required": ["events"],
   "additionalProperties": false,
@@ -20,7 +20,8 @@
           "title": { "type": "string", "minLength": 1 },
           "source_url": { "type": "string", "format": "uri", "pattern": "^https://" },
           "archive_url": { "type": ["string", "null"], "format": "uri", "pattern": "^https://" },
-          "comment_deadline": { "type": ["string", "null"], "format": "date" }
+          "comment_deadline": { "type": ["string", "null"], "format": "date" },
+          "deadline_label": { "type": "string", "minLength": 1, "description": "Optional. What the comment_deadline date is when it is not a written-comment deadline, e.g. \"Public comment hearing\". Shown in place of \"Comments due\"." }
         }
       }
     }

@@ -28,6 +28,7 @@ async function openDashboard(page, { status = null, events = null } = {}) {
 
 const openPanel = (page) => page.locator('[data-panel="open"]');
 const timelinePanel = (page) => page.locator('[data-panel="timeline"]');
+const recordPanel = (page) => page.locator('[data-panel="record"]');
 const sourcesPanel = (page) => page.locator('[data-panel="sources"]');
 const row = (page, id) => page.locator(`.source-row[data-source="${id}"]`);
 
@@ -39,6 +40,7 @@ test.describe('no data files published', () => {
     await expect(timelinePanel(page).locator('.tl-label')).toHaveText(['Compact', 'Utility', 'Local supply']);
     await expect(timelinePanel(page).locator('.tl-empty')).toHaveText(['No records yet', 'No records yet', 'No records yet']);
     await expect(timelinePanel(page).locator('.tl-tick').first()).toBeAttached();
+    await expect(recordPanel(page)).toHaveText('No records yet.');
     await expect(sourcesPanel(page).locator('.source-row')).toHaveCount(sources.length);
     for (const s of sources) {
       await expect(row(page, s.id)).toContainText(s.label);
@@ -74,10 +76,30 @@ test.describe('events.json', () => {
     expect(lefts[0]).toBeLessThan(lefts[1]);
   });
 
+  test('a labelled deadline is shown as what it is, not as comments closing', async ({ page }) => {
+    await openDashboard(page, { events: 'events-hearing.json' });
+    const items = openPanel(page).locator('li');
+    await expect(items).toHaveCount(1);
+    await expect(items).toContainText('Public comment hearing Oct 20, 2026 (in 4 days) · Utility');
+    await expect(items).not.toContainText('Comments due');
+    await expect(items).not.toContainText('closes');
+  });
+
+  test('the record lists every event as text, newest first, linked to its source', async ({ page }) => {
+    await openDashboard(page, { events: 'events-open.json' });
+    const items = recordPanel(page).locator('li');
+    await expect(items).toHaveCount(4);
+    await expect(items.nth(0)).toContainText('Oct 9, 2026 · Local supply');
+    await expect(items.nth(0).getByRole('link', { name: 'Fixture: supply record, closes today' })).toHaveAttribute('href', 'https://example.org/fixture/supply-1');
+    await expect(items.nth(3)).toContainText('Aug 21, 2026 · Compact');
+    await expect(items.nth(1).getByRole('link', { name: 'archived copy' })).toHaveAttribute('href', 'https://example.org/archive/utility-2');
+  });
+
   test('an empty file shows the empty state', async ({ page }) => {
     await openDashboard(page, { events: 'events-empty.json' });
     await expect(openPanel(page)).toHaveText('No open proceedings are being tracked yet.');
     await expect(timelinePanel(page).locator('.tl-empty')).toHaveCount(3);
+    await expect(recordPanel(page)).toHaveText('No records yet.');
   });
 
   for (const [label, spec] of [
@@ -91,6 +113,8 @@ test.describe('events.json', () => {
       await expect(openPanel(page).locator('li')).toHaveCount(0);
       await expect(timelinePanel(page).locator('.warning')).toContainText('INVALID');
       await expect(timelinePanel(page).locator('.tl-event')).toHaveCount(0);
+      await expect(recordPanel(page).locator('.warning')).toContainText('INVALID');
+      await expect(recordPanel(page).locator('li')).toHaveCount(0);
     });
   }
 
@@ -143,4 +167,13 @@ test.describe('status.json', () => {
 test('every source in data/sources.json gets a row', async ({ page }) => {
   await openDashboard(page, { status: 'status-fresh.json' });
   await expect(sourcesPanel(page).locator('.source-name')).toHaveText(sources.map((s) => s.label));
+});
+
+test('the dashboard links to the organizing site', async ({ page }) => {
+  await openDashboard(page);
+  const links = page.locator('#panel-more a');
+  await expect(links).toHaveCount(4);
+  for (const href of await links.evaluateAll((els) => els.map((a) => a.getAttribute('href')))) {
+    expect(href).toMatch(/^https:\/\/mnechromancer\.github\.io\/headwaters\//);
+  }
 });

@@ -1,0 +1,185 @@
+{
+  "events": [
+    {
+      "id": "supply-2026-03-25-stage-1",
+      "date": "2026-03-25",
+      "axis": "supply",
+      "title": "Denver Water declares Stage 1 drought and mandatory watering limits",
+      "source_url": "https://www.denverwater.org/tap/denver-board-water-commissioners-declares-stage-1-drought-implements-mandatory-watering",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "utility-2027-01-19-black-hills-hearing",
+      "date": "2026-06-12",
+      "axis": "utility",
+      "title": "Black Hills Energy electric rate case (26AL-0232E), filed June 12: the last scheduled public comment hearing is virtual, 5–7 PM",
+      "source_url": "https://content.govdelivery.com/accounts/CODORA/bulletins/4324ebf",
+      "archive_url": null,
+      "comment_deadline": "2027-01-19",
+      "deadline_label": "Public comment hearing"
+    },
+    {
+      "id": "compact-2026-07-12-record-low",
+      "date": "2026-07-12",
+      "axis": "compact",
+      "title": "Lake Powell and Lake Mead fall to record-low combined storage, about 12.68 million acre-feet",
+      "source_url": "https://www.sltrib.com/news/environment/2026/07/17/combined-storage-lake-powell-lake/",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "compact-2026-08-21-rod",
+      "date": "2026-08-21",
+      "axis": "compact",
+      "title": "Interior sets 2027–2028 Colorado River operations: mandatory Lower Basin cuts of 1.25 million acre-feet a year, voluntary conservation upstream",
+      "source_url": "https://www.doi.gov/pressreleases/interior-department-finalizes-plans-2027-2028-colorado-river-operations",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "compact-2026-08-24-nevada-suit",
+      "date": "2026-08-24",
+      "axis": "compact",
+      "title": "Nevada sues the Interior Department over the Record of Decision",
+      "source_url": "https://www.coloradopolitics.com/2026/08/24/nevada-sues-trump-administration-over-colorado-river-cuts/",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "utility-2026-08-24-electric-decision",
+      "date": "2026-08-24",
+      "axis": "utility",
+      "title": "PUC decides Xcel's electric rate case (25AL-0494E): about $157 million a year against $356 million requested, effective Aug. 29",
+      "source_url": "https://content.govdelivery.com/accounts/CODORA/bulletins/42a8336",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "supply-2026-08-26-lawn-watering",
+      "date": "2026-08-26",
+      "axis": "supply",
+      "title": "Denver Water board ends lawn watering after Sept. 30; streamflow April through July was 22% of normal",
+      "source_url": "https://www.denverwater.org/drought/board-resolution-002a-2026",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "utility-2026-09-04-gas-decision",
+      "date": "2026-09-04",
+      "axis": "utility",
+      "title": "PUC cuts Xcel's gas rate increase (25AL-0538G) from $190 million requested to $122.7 million a year, effective Oct. 6",
+      "source_url": "https://puc.colorado.gov/press-release/puc-cuts-xcel-energys-natural-gas-rate-request",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "supply-2026-10-01-ban-in-effect",
+      "date": "2026-10-01",
+      "axis": "supply",
+      "title": "Denver Water's ban on lawn watering and spray irrigation takes effect, until further board action",
+      "source_url": "https://www.denverwater.org/drought",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "supply-2026-10-15-two-thirds",
+      "date": "2026-10-15",
+      "axis": "supply",
+      "title": "Denver Water reservoirs at 67% of capacity, against about 90% typical for mid-October",
+      "source_url": "https://www.coloradopolitics.com/2026/10/15/denvers-reservoirs-dwindle-to-two-thirds-capacity/",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "supply-2026-10-28-2027-rates",
+      "date": "2026-10-28",
+      "axis": "supply",
+      "title": "Denver Water board approves 2027 rates and higher drought rates, effective Jan. 1, 2027",
+      "source_url": "https://www.denverwater.org/tap/water-rates-drought-rates-increase-2027",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "compact-2026-11-03-arizona-joins",
+      "date": "2026-11-03",
+      "axis": "compact",
+      "title": "Federal court in Nevada allows Arizona to join the suit (Nevada v. Burgum, 2:26-cv-02665)",
+      "source_url": "https://www.western-water.com/2026/12/10/u-s-moves-to-dismiss-colorado-river-lawsuit-claims/",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "utility-2026-11-03-denver-franchise",
+      "date": "2026-11-03",
+      "axis": "utility",
+      "title": "Denver voters approve Referred Question 2K, a new 20-year franchise agreement with Xcel",
+      "source_url": "https://denverite.com/2026/11/04/denver-midterm-elections-ballot-measure-results/",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "utility-2026-11-17-gas-rehearing",
+      "date": "2026-11-17",
+      "axis": "utility",
+      "title": "PUC rehearing decision in the gas case (C26-0743) moves the start of the gas capital spending mechanism to July 1, 2028; a $1,000 residential hookup fee starts in 2027",
+      "source_url": "https://kimmonson.com/news/xcel-natural-gas-rate-increase-colorado-puc-2026-decision/",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "compact-2026-11-29-powell-rise",
+      "date": "2026-11-29",
+      "axis": "compact",
+      "title": "Lake Powell has risen 23.3 feet since Oct. 1 after a wet October; combined Powell and Mead storage is still 52% of the historical median",
+      "source_url": "https://www.drought.gov/news/remarkable-autumn-lake-powell-recovery-remains-long-way-2026-12-03",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "compact-2026-12-09-motion-to-dismiss",
+      "date": "2026-12-09",
+      "axis": "compact",
+      "title": "Interior asks the court to dismiss parts of the Nevada and Arizona suit, arguing interstate water disputes belong in the Supreme Court",
+      "source_url": "https://nevadacurrent.com/2026/12/09/feds-ask-judge-to-dismiss-nevada-arizona-lawsuit-over-colorado-river-cuts/",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "utility-2026-12-11-large-load-tariff",
+      "date": "2026-12-11",
+      "axis": "utility",
+      "title": "PUC approves Xcel's tariff for data centers and other large loads (26AL-0137E): threshold lowered to 25 MW",
+      "source_url": "https://earthjustice.org/press/2026/colorado-public-utilities-commission-adopts-protections-for-utility-customers-from-data-center-impacts",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "supply-2026-12-14-snowpack",
+      "date": "2026-12-14",
+      "axis": "supply",
+      "title": "Denver Water: reservoirs 65% full against an 88% average; snowpack 75% of normal in the South Platte basin, 52% in the Colorado River basin",
+      "source_url": "https://www.denverwater.org/tap/denver-water-snowpack-and-water-supply-update",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "compact-2026-12-15-24-month-study",
+      "date": "2026-12-15",
+      "axis": "compact",
+      "title": "Reclamation's December dry-case 24-Month Study projects Lake Powell at 3,513 feet by September 2028, 23 feet above minimum power pool",
+      "source_url": "https://www.usbr.gov/lc/region/g4000/24mo_MIN.pdf",
+      "archive_url": null,
+      "comment_deadline": null
+    },
+    {
+      "id": "utility-2026-12-17-comanche-2",
+      "date": "2026-12-17",
+      "axis": "utility",
+      "title": "PUC approves keeping the Comanche 2 coal unit in Pueblo running until the end of 2027",
+      "source_url": "https://www.rtoinsider.com/153636-colorado-puc-approves-another-extension-coal-fired-comanche-2/",
+      "archive_url": null,
+      "comment_deadline": null
+    }
+  ]
+}

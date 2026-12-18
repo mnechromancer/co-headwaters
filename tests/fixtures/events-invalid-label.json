@@ -1,0 +1,5 @@
+{
+  "events": [
+    { "id": "fx-label-1", "date": "2026-06-12", "axis": "utility", "title": "Fixture: empty deadline label", "source_url": "https://example.org/fixture/label-1", "archive_url": null, "comment_deadline": "2026-10-20", "deadline_label": "" }
+  ]
+}

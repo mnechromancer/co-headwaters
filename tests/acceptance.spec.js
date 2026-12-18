@@ -112,12 +112,19 @@ test('no layout shift while the intro plays through a caption change', async ({ 
 // ---- Keyboard and screen reader -------------------------------------------------------
 
 test('keyboard-only run: skip, land on the dashboard heading, tab through without traps', async ({ page }) => {
+  // No published records, so the tab order below does not depend on the data.
+  await page.route('**/data/events.json', (route) => route.fulfill({ status: 404, body: 'not found' }));
   await page.goto('/index.html');
   await expect(page.locator('#map .river-line')).toHaveCount(map.rivers.length);
   await page.keyboard.press('Tab');
   await expect(page.locator('#skip')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#dash-title')).toBeFocused();
+  const more = page.locator('#panel-more a');
+  for (let i = 0; i < (await more.count()); i++) {
+    await page.keyboard.press('Tab');
+    await expect(more.nth(i)).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Replay intro' })).toBeFocused();
   await page.keyboard.press('Tab');
